@@ -41,13 +41,11 @@ async function startServer() {
 
   await server.start();
 
-  app.use(
-    '/graphql',
-    bodyParser.json(),
-    expressMiddleware(server, {
-      context, // async version
-    })
-  );
+app.use(
+  '/graphql',
+  bodyParser.json(),
+  expressMiddleware(server, { context }) as any
+);
 
   const PORT = process.env.PORT || 8080;
   app.listen(PORT, () => {
