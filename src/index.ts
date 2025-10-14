@@ -49,7 +49,7 @@ async function startServer() {
     })
   );
 
-  const PORT = process.env.PORT || 4000;
+  const PORT = process.env.PORT || 8080;
   app.listen(PORT, () => {
     console.log(`🚀 Server ready at http://localhost:${PORT}/graphql`);
   });
