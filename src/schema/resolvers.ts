@@ -115,15 +115,29 @@ export const resolvers = {
         where.membershipStatus = status;
       }
 
-      const members = await context.prisma.member.findMany({
-        where,
-        skip,
-        take: limit,
-        include: { assets: true, organization: true },
-        orderBy: { createdAt: 'desc' },
-      });
+      const [members, total] = await Promise.all([
+        context.prisma.member.findMany({
+          where,
+          skip,
+          take: limit,
+          include: { assets: true, organization: true },
+          orderBy: { createdAt: 'desc' },
+        }),
+        context.prisma.member.count({ where }),
+      ]);
 
-      return members.map(decryptMemberData);
+      const totalPages = Math.ceil(total / limit);
+
+      return {
+        data: members.map(decryptMemberData),
+        pagination: {
+          total,
+          totalPages,
+          currentPage: page,
+          hasNext: page < totalPages,
+          hasPrevious: page > 1,
+        },
+      };
     },
 
     member: async (_: any, { id }: any, context: Context) => {
@@ -159,6 +173,8 @@ export const resolvers = {
           { karotaNumber: { contains: search, mode: 'insensitive' } },
           { plateNumber: { contains: search, mode: 'insensitive' } },
           { assetId: { contains: search, mode: 'insensitive' } },
+          { owner: { surname: { contains: search, mode: 'insensitive' } } },
+          { owner: { firstName: { contains: search, mode: 'insensitive' } } },
         ];
       }
 
@@ -166,13 +182,29 @@ export const resolvers = {
         where.vehicleStatus = status;
       }
 
-      return context.prisma.asset.findMany({
-        where,
-        skip,
-        take: limit,
-        include: { owner: true, organization: true },
-        orderBy: { createdAt: 'desc' },
-      });
+      const [assets, total] = await Promise.all([
+        context.prisma.asset.findMany({
+          where,
+          skip,
+          take: limit,
+          include: { owner: true, organization: true },
+          orderBy: { createdAt: 'desc' },
+        }),
+        context.prisma.asset.count({ where }),
+      ]);
+
+      const totalPages = Math.ceil(total / limit);
+
+      return {
+        data: assets,
+        pagination: {
+          total,
+          totalPages,
+          currentPage: page,
+          hasNext: page < totalPages,
+          hasPrevious: page > 1,
+        },
+      };
     },
 
     asset: async (_: any, { id }: any, context: Context) => {

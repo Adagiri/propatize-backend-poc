@@ -121,6 +121,24 @@ export const typeDefs = gql`
     assets: AssetStats!
   }
 
+  type PaginationInfo {
+    total: Int!
+    totalPages: Int!
+    currentPage: Int!
+    hasNext: Boolean!
+    hasPrevious: Boolean!
+  }
+
+  type MemberListResponse {
+    data: [Member!]!
+    pagination: PaginationInfo!
+  }
+
+  type AssetListResponse {
+    data: [Asset!]!
+    pagination: PaginationInfo!
+  }
+
   input CreateMemberInput {
     surname: String!
     firstName: String!
@@ -207,12 +225,12 @@ export const typeDefs = gql`
     dashboardStats: DashboardStats!
 
     # Members
-    members(page: Int, limit: Int, search: String, status: String): [Member!]!
+    members(page: Int, limit: Int, search: String, status: String): MemberListResponse!
     member(id: ID!): Member
     memberByMemberId(memberId: String!): Member
 
     # Assets
-    assets(page: Int, limit: Int, search: String, status: String): [Asset!]!
+    assets(page: Int, limit: Int, search: String, status: String): AssetListResponse!
     asset(id: ID!): Asset
     assetByKarotaNumber(karotaNumber: String!): Asset
   }
